@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.6
+
+- New card option `show_header` (also a switch in the card editor): hides the
+  title bar with logo and name; the tabs stay.
+- The list filter and the search field have an "x" button to clear them.
+- Movies without a poster get a placeholder image in the list, in search
+  results and in the detail view.
+
 ## 1.8.5
 
 - Faster start: the TMDB refresh runs in the background after Home Assistant
