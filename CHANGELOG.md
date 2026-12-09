@@ -1,0 +1,129 @@
+# Changelog
+
+## 1.8.5
+
+- Faster start: the TMDB refresh runs in the background after Home Assistant
+  has started, requests run in parallel (up to 5) and the storage is written
+  once per refresh instead of once per movie.
+
+## 1.8.4
+
+- French translation for the card and the setup/options dialogs. Thanks to
+  Glin76 for the contribution (#4).
+
+## 1.8.3
+
+- Person filter: selecting several people now shows only movies tagged with
+  all of them (AND).
+
+## 1.8.2
+
+- In the 1-column list view, clicking the poster opens it full size (click or
+  Escape to close). Clicking the rest of the tile still opens the details.
+
+## 1.8.1
+
+- Column switcher above the lists (Auto, 1, 2, 3), remembered per browser.
+  1 column is a list view with poster and description.
+- Card option `columns` (also in the card editor) sets the default.
+
+## 1.8.0
+
+- Card option `poster_size` (`small`, `medium`, `large`) for the thumbnails in
+  the watchlist and archive, also selectable in the card editor.
+- Larger poster in the detail view; click it to open the poster full size.
+
+## 1.7.0
+
+- Tag movies for people: choose up to 4 Home Assistant persons in the
+  integration options. Their avatars appear on each poster (grey = not tagged,
+  colored = tagged, click to toggle) and in the detail view. Shown only when
+  more than one person is selected.
+- Avatar row above the lists to filter the watchlist/archive by person.
+- New `persons` sensor attribute and `ha_moviesdb.set_persons` service.
+
+## 1.6.2
+
+- Bumped the card resource version so browsers reload the updated card instead
+  of serving a cached copy.
+
+## 1.6.1
+
+- The title filter in the Watchlist and Archive tabs is only shown when a list
+  has more than 20 movies (or while a filter text is active).
+
+## 1.6.0
+
+- Search field in the Watchlist and Archive tabs: filters the poster list by
+  title as you type (case-insensitive). Requested in #2.
+
+## 1.5.0
+
+- "Coming soon" list in the cinema tab: two buttons under "In theaters" switch
+  between Now playing (default) and Coming soon. The upcoming list is sorted by
+  the cinema start in your region and uses the same filters. Details, trailer
+  link and "add to watchlist" work from both lists.
+
+## 1.4.2
+
+- "In theaters" tab: movies whose title TMDB only knows in Arabic or Asian
+  scripts are no longer listed (skipped if your own language uses such a
+  script).
+
+## 1.4.1
+
+- "In theaters" tab: only movies with an original release within the last 120
+  days (instead of 270) are listed.
+- Entries with neither poster nor description (unfinished TMDB records) are no
+  longer shown.
+
+## 1.4.0
+
+- Movie details in the "In theaters" tab: description and, if TMDB knows one, a
+  link to the trailer on YouTube (opens on click only). Works for search
+  results too, and you can add the movie to your watchlist from the detail view.
+- The "In theaters" list no longer shows re-releases of old movies, is sorted
+  newest first, and hides movies with Arabic titles.
+
+## 1.3.0
+
+- "In theaters" tab: lists the movies currently playing in cinemas in your
+  configured region (TMDB `now_playing`, cached for 6 hours). Every movie can
+  be added to the watchlist with one click.
+- The "Added" state in search and cinema lists now always follows the current
+  watchlist.
+- The tab bar scrolls horizontally instead of wrapping its labels on narrow
+  cards.
+
+## 1.2.2
+
+- The TMDB attribution logo is now loaded from
+  `<config>/www/ha_moviesdb/tmdb-logo.svg` (or `.png`), outside
+  `custom_components`, so it survives HACS updates. The old location still
+  works as a fallback.
+
+## 1.2.1
+
+- Reauthentication flow: if themoviedb.org rejects the stored API key, Home
+  Assistant offers a dialog to enter a new key instead of requiring the
+  integration to be removed and re-added.
+
+## 1.2.0
+
+- Titles, descriptions and posters are requested from TMDB in the Home
+  Assistant language instead of always German (e.g. `en` -> `en-US`).
+- If the language differs from what was stored, tracked movies are re-fetched
+  once in the new language after the next restart/reload.
+
+## 1.1.0
+
+- The card UI is available in English and German and follows the language of
+  the logged-in Home Assistant user. Other languages fall back to English.
+- Further languages can be added without code changes via a `<lang>.json` file
+  in `custom_components/ha_moviesdb/www/translations/`.
+- Backend errors are shown in the card's language.
+
+## 1.0.0 - 1.0.4
+
+- Initial releases: movie watchlist with themoviedb.org as data source,
+  streaming availability, archive and Lovelace card.
