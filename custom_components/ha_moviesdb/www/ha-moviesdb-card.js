@@ -430,7 +430,7 @@ const STYLES = `
     position: relative;
     flex: 1 1 auto;
     min-height: 120px;
-    max-height: 520px;
+    max-height: max(520px, calc(100dvh - 280px));
     overflow-y: auto;
     padding: 16px 20px 20px 20px;
   }
