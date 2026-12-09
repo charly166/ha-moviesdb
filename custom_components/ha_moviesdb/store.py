@@ -72,7 +72,9 @@ class TMDBStore:
 
     # -- Filme verwalten -------------------------------------------------
 
-    async def async_add_movie(self, movie_id: str, info: dict[str, Any]) -> None:
+    async def async_add_movie(
+        self, movie_id: str, info: dict[str, Any], save: bool = True
+    ) -> None:
         movie_id = str(movie_id)
         existing = self._data["movies"].get(movie_id, {})
         self._data["movies"][movie_id] = {
@@ -89,7 +91,8 @@ class TMDBStore:
             "persons": existing.get("persons", []),
             "watch_providers": existing.get("watch_providers"),
         }
-        await self._async_save()
+        if save:
+            await self._async_save()
 
     async def async_remove_movie(self, movie_id: str) -> None:
         self._data["movies"].pop(str(movie_id), None)
@@ -121,7 +124,13 @@ class TMDBStore:
 
     # -- Watch-Provider-Cache ----------------------------------------------
 
-    async def async_update_watch_providers(self, movie_id: str, providers: dict[str, Any]) -> None:
+    async def async_save(self) -> None:
+        """Schreibt den Speicher sofort (z.B. nach einem Abgleich mit save=False)."""
+        await self._async_save()
+
+    async def async_update_watch_providers(
+        self, movie_id: str, providers: dict[str, Any], save: bool = True
+    ) -> None:
         movie = self._data["movies"].get(str(movie_id))
         if movie is None:
             return
@@ -135,4 +144,5 @@ class TMDBStore:
             "link": providers.get("link", ""),
             "fetched_at": _now(),
         }
-        await self._async_save()
+        if save:
+            await self._async_save()
