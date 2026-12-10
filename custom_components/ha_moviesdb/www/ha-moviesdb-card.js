@@ -89,6 +89,9 @@ const TRANSLATIONS = {
     unarchive: "Aus Archiv zurückholen",
     archive: "Ins Archiv verschieben",
     remove: "Aus Watchlist entfernen",
+    confirm_remove: "„{title}“ wirklich aus der Watchlist entfernen?",
+    confirm_remove_yes: "Entfernen",
+    cancel: "Abbrechen",
     available_on_title: "Verfügbar auf",
     loading_availability: "Lade Verfügbarkeit …",
     cat_flatrate: "Streaming (Abo)",
@@ -166,6 +169,9 @@ const TRANSLATIONS = {
     unarchive: "Restore from archive",
     archive: "Move to archive",
     remove: "Remove from watchlist",
+    confirm_remove: "Really remove “{title}” from the watchlist?",
+    confirm_remove_yes: "Remove",
+    cancel: "Cancel",
     available_on_title: "Available on",
     loading_availability: "Loading availability …",
     cat_flatrate: "Streaming (subscription)",
@@ -243,6 +249,9 @@ const TRANSLATIONS = {
     unarchive: "Sortir de l'archive",
     archive: "Archiver",
     remove: "Retirer des favoris",
+    confirm_remove: "Vraiment retirer « {title} » des favoris ?",
+    confirm_remove_yes: "Retirer",
+    cancel: "Annuler",
     available_on_title: "Disponible sur",
     loading_availability: "Recherche de disponibilités …",
     cat_flatrate: "Streaming (abonnement)",
@@ -724,13 +733,51 @@ const STYLES = `
     margin-top: 8px;
   }
   .back-link {
-    color: var(--tmdb-text-muted);
-    font-size: 13px;
-    cursor: pointer;
-    margin-bottom: 10px;
-    display: inline-block;
+    margin-bottom: 12px;
+    display: block;
   }
-  .back-link:hover { color: var(--tmdb-accent); }
+  button.pill.neutral {
+    background: transparent;
+    color: var(--tmdb-text-muted);
+    border-color: var(--tmdb-border);
+  }
+  button.pill.neutral:hover { color: var(--tmdb-accent); border-color: var(--tmdb-accent); }
+
+  .confirm-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .confirm-dialog {
+    background: var(--tmdb-surface);
+    border: 1px solid var(--tmdb-border);
+    border-radius: 12px;
+    padding: 20px;
+    max-width: 340px;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  }
+  .confirm-text {
+    font-size: 15px;
+    line-height: 1.4;
+    margin-bottom: 18px;
+    overflow-wrap: anywhere;
+  }
+  .confirm-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  button.pill.danger-solid {
+    background: #c0504d;
+    color: #fff;
+  }
+  button.pill.danger-solid:hover { border-color: #e88b8b; }
 
   .section-title {
     font-family: ${HEADLINE_FONT};
@@ -817,6 +864,7 @@ class HaMoviesDbCard extends HTMLElement {
     this._settings = { region: "", providers: [], persons: [] };
     this._personFilter = [];
     this._posterOverlay = false;
+    this._confirmRemove = null;
     this._columns = null;
     this._error = null;
     this._successMessage = null;
@@ -1162,6 +1210,26 @@ class HaMoviesDbCard extends HTMLElement {
     }
   }
 
+  // Entfernen verlangt eine Bestätigung, damit ein versehentlicher Klick
+  // nicht sofort den Eintrag löscht.
+  _askRemove(movieId, title) {
+    this._confirmRemove = { movieId, title };
+    this._onConfirmKeydown = (e) => {
+      if (e.key === "Escape") this._cancelRemove();
+    };
+    document.addEventListener("keydown", this._onConfirmKeydown);
+    this._render();
+  }
+
+  _cancelRemove() {
+    this._confirmRemove = null;
+    if (this._onConfirmKeydown) {
+      document.removeEventListener("keydown", this._onConfirmKeydown);
+      this._onConfirmKeydown = null;
+    }
+    this._render();
+  }
+
   async _removeMovie(movieId) {
     try {
       await this._hass.callWS({ type: `${DOMAIN}/remove_movie`, movie_id: movieId });
@@ -1326,6 +1394,35 @@ class HaMoviesDbCard extends HTMLElement {
       big.src = this._posterOverlay.replace("/w342/", "/w780/");
       overlay.appendChild(big);
       overlay.addEventListener("click", () => this._setPosterOverlay(false));
+      card.appendChild(overlay);
+    }
+
+    if (this._confirmRemove) {
+      const overlay = this._el("div", "confirm-overlay");
+      overlay.addEventListener("click", (e) => {
+        if (e.target === overlay) this._cancelRemove();
+      });
+      const dialog = this._el("div", "confirm-dialog");
+      const text = this._el("div", "confirm-text");
+      text.textContent = this._t("confirm_remove", { title: this._confirmRemove.title || "" });
+      dialog.appendChild(text);
+      const buttons = this._el("div", "confirm-buttons");
+      const cancel = document.createElement("button");
+      cancel.className = "pill neutral";
+      cancel.textContent = this._t("cancel");
+      cancel.addEventListener("click", () => this._cancelRemove());
+      const yes = document.createElement("button");
+      yes.className = "pill danger-solid";
+      yes.textContent = this._t("confirm_remove_yes");
+      yes.addEventListener("click", () => {
+        const id = this._confirmRemove.movieId;
+        this._cancelRemove();
+        this._removeMovie(id);
+      });
+      buttons.appendChild(cancel);
+      buttons.appendChild(yes);
+      dialog.appendChild(buttons);
+      overlay.appendChild(dialog);
       card.appendChild(overlay);
     }
 
@@ -1766,10 +1863,7 @@ class HaMoviesDbCard extends HTMLElement {
   _renderPreview() {
     const { item, source } = this._preview;
     const wrap = this._el("div");
-    const back = this._el("div", "back-link");
-    back.textContent = this._t("back");
-    back.addEventListener("click", () => this._closePreview());
-    wrap.appendChild(back);
+    wrap.appendChild(this._backButton(() => this._closePreview()));
 
     const header = this._el("div", "detail-header");
     const img = this._posterEl(item.image);
@@ -1814,16 +1908,27 @@ class HaMoviesDbCard extends HTMLElement {
     return wrap;
   }
 
+  _backToList() {
+    this._selectedMovieId = null;
+    this._detail = null;
+    this._render();
+  }
+
+  // "Zurück"-Schaltfläche (als Button statt Textlink, damit sie auch auf dem
+  // Handy gut zu treffen ist)
+  _backButton(onClick) {
+    const row = this._el("div", "back-link");
+    const btn = document.createElement("button");
+    btn.className = "pill neutral";
+    btn.textContent = this._t("back");
+    btn.addEventListener("click", onClick);
+    row.appendChild(btn);
+    return row;
+  }
+
   _renderDetail() {
     const wrap = this._el("div");
-    const back = this._el("div", "back-link");
-    back.textContent = this._t("back");
-    back.addEventListener("click", () => {
-      this._selectedMovieId = null;
-      this._detail = null;
-      this._render();
-    });
-    wrap.appendChild(back);
+    wrap.appendChild(this._backButton(() => this._backToList()));
 
     if (!this._detail) {
       const loading = this._el("div", "loading");
@@ -1872,7 +1977,7 @@ class HaMoviesDbCard extends HTMLElement {
     const removeBtn = document.createElement("button");
     removeBtn.className = "pill danger";
     removeBtn.textContent = this._t("remove");
-    removeBtn.addEventListener("click", () => this._removeMovie(d.movie_id));
+    removeBtn.addEventListener("click", () => this._askRemove(d.movie_id, d.title));
     btnRow.appendChild(removeBtn);
 
     meta.appendChild(btnRow);
@@ -1899,14 +2004,9 @@ class HaMoviesDbCard extends HTMLElement {
 
     wrap.appendChild(this._renderWatchProviders(d.watch_providers));
 
-    const backBottom = this._el("div", "back-link");
+    const backBottom = this._backButton(() => this._backToList());
     backBottom.style.marginTop = "16px";
-    backBottom.textContent = this._t("back");
-    backBottom.addEventListener("click", () => {
-      this._selectedMovieId = null;
-      this._detail = null;
-      this._render();
-    });
+    backBottom.style.marginBottom = "0";
     wrap.appendChild(backBottom);
 
     return wrap;

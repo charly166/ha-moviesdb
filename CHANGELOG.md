@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.9
+
+- The "Back to overview" link in the detail view is now a proper button, easier
+  to hit on a phone.
+- "Remove from watchlist" now asks for confirmation in a small dialog, so an
+  accidental tap no longer removes a movie.
+
 ## 1.8.8
 
 - The card measures where it sits in the window and grows exactly down to the
