@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.12
+
+- Fix: the export dialog showed "Translation error: INVALID_TAG" since 1.8.11. The download link is now inserted as a placeholder, so the dialog opens again and the link opens in a new tab.
+
 ## 1.8.11
 
 - Fix: the export download link in the settings dialog did nothing (Home Assistant treated it as a page inside the app). It now opens in a new tab and downloads the file. The link stays valid for five minutes instead of working only once.
