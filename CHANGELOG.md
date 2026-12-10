@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.14
+
+- Adding a movie from its preview now returns to the search results automatically. The results stay in place and the movie is marked as added, instead of the search being cleared.
+
 ## 1.8.13
 
 - The movie preview (from the search and the cinema lists) now also shows the

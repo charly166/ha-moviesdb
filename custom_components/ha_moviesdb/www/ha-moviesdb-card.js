@@ -1232,6 +1232,9 @@ class HaMoviesDbCard extends HTMLElement {
 
   async _addMovie(movieId, source = "search") {
     this._error = null;
+    // Wurde aus der Vorschau hinzugefügt, geht es automatisch zurück zur Liste
+    // bzw. zu den Suchergebnissen (die bleiben stehen), statt die Suche zu leeren.
+    const fromPreview = !!this._preview;
     try {
       const list = source === "search" ? this._searchResults : this._cinema[source].items;
       const item = list ? list.find((r) => r.movie_id === movieId) : null;
@@ -1240,6 +1243,11 @@ class HaMoviesDbCard extends HTMLElement {
       this._successMessage = this._t("added_toast", {
         title: item ? item.title : this._t("movie_fallback"),
       });
+      if (fromPreview) {
+        this._preview = null;
+        this._overviewExpanded = false;
+        this._scrollOverride = this._listScroll;
+      }
       this._render();
       clearTimeout(this._successTimeout);
       clearTimeout(this._successFadeTimeout);
@@ -1249,7 +1257,7 @@ class HaMoviesDbCard extends HTMLElement {
       }, 700);
       this._successTimeout = setTimeout(() => {
         this._successMessage = null;
-        if (source === "search") {
+        if (source === "search" && !fromPreview) {
           clearTimeout(this._searchDebounce);
           this._searchQuery = "";
           this._searchResults = null;
