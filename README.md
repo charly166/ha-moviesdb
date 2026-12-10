@@ -271,6 +271,18 @@ automation:
             {{ trigger.event.data.providers | join(', ') }}.
 ```
 
+### Ready-made blueprints (no YAML needed)
+
+Instead of writing the automations by hand you can import a blueprint and
+fill in a few fields (the actions, such as a notification, the message text,
+optionally a person, and whether archived movies count). Click the button, confirm the import in
+Home Assistant, then create an automation from the blueprint under
+Settings → Automations & scenes → Blueprints.
+
+| Blueprint | Import |
+| --- | --- |
+| Movie on my streaming service | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/charly166/ha-moviesdb/blob/main/blueprints/automation/ha_moviesdb/available.yaml) |
+
 To only hear about movies you have not seen yet, and only those tagged for a
 person, add a condition:
 

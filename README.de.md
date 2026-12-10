@@ -251,7 +251,41 @@ Einschränkung dieses Ansichtstyps, nicht der Karte).
   zu ändern (z.B. für Filme, die man sich doch nicht ansehen möchte).
 - **Film entfernen**: in der Detailansicht.
 
-## Automationsbeispiel
+## Automation für alle Filme (Ereignis)
+
+HA MoviesDB löst das Ereignis `ha_moviesdb_available` aus, wenn der Abgleich mit
+TMDB feststellt, dass ein Film der Merkliste jetzt bei einem **deiner** Streamingdienste
+(Abo) verfügbar ist. Das gilt für **jeden** Film, eine Automation reicht, ohne Film-ID.
+Archivierte Filme werden nicht abgeglichen. Das Ereignis enthält `movie_id`, `title`,
+`entity_id`, `providers`, `available_on`, `archived`, `watched` und `persons`. Beim ersten
+Mal (Hinzufügen, Import, Update) wird der Stand nur gemerkt, es gibt keine Meldung.
+
+```yaml
+automation:
+  - alias: "Film jetzt bei meinem Streamingdienst"
+    trigger:
+      - platform: event
+        event_type: ha_moviesdb_available
+    action:
+      - service: notify.mobile_app_dein_handy
+        data:
+          message: "{{ trigger.event.data.title }} ist jetzt bei {{ trigger.event.data.providers | join(', ') }}."
+```
+
+### Fertige Blueprints (ohne YAML)
+
+Statt die Automationen von Hand zu schreiben, kannst du ein Blueprint
+importieren und nur wenige Felder ausfüllen (die Aktionen, zum Beispiel eine
+Benachrichtigung, den Nachrichtentext, optional eine Person und ob archivierte
+Filme mitzählen). Auf den Knopf klicken, den Import in Home Assistant
+bestätigen und danach unter Einstellungen → Automationen & Szenen → Blueprints
+eine Automation daraus erstellen.
+
+| Blueprint | Import |
+| --- | --- |
+| Movie on my streaming service | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/charly166/ha-moviesdb/blob/main/blueprints/automation/ha_moviesdb/available.yaml) |
+
+## Automationsbeispiel (ein bestimmter Film)
 
 ```yaml
 automation:

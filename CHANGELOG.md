@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.17
+
+- New: a ready-made blueprint for the event `ha_moviesdb_available` with a one-click import button in the README: pick the actions, the text and optionally a person, no YAML needed.
+- The German README now documents the event too.
+
 ## 1.8.16
 
 - The streaming block in the movie detail view and in the preview is more
