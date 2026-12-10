@@ -1888,9 +1888,23 @@ class HaMoviesDbCard extends HTMLElement {
     const body = this.shadowRoot.querySelector(".body");
     this._listScroll = body ? body.scrollTop : 0;
     this._scrollOverride = 0;
-    this._preview = { item, source };
+    this._overviewExpanded = false;
+    this._preview = { item, source, info: null };
     this._render();
     this._loadTrailer(item.movie_id);
+    this._loadPreviewDetails(item.movie_id);
+  }
+
+  // Zusatzinfos zur Vorschau (Laufzeit, Bewertung, Genres, Streaming): kommen
+  // direkt von TMDB, bei einem Fehler bleibt die Vorschau bei den Suchdaten.
+  async _loadPreviewDetails(movieId) {
+    try {
+      const info = await this._hass.callWS({ type: `${DOMAIN}/preview_movie`, movie_id: movieId });
+      if (this._preview && this._preview.item.movie_id === movieId) this._preview.info = info;
+    } catch (err) {
+      // ignorieren
+    }
+    this._render();
   }
 
   _closePreview() {
@@ -1915,12 +1929,16 @@ class HaMoviesDbCard extends HTMLElement {
   }
 
   _renderPreview() {
-    const { item, source } = this._preview;
+    const { item, source, info } = this._preview;
     const wrap = this._el("div");
     wrap.appendChild(this._backButton(() => this._closePreview()));
 
     const header = this._el("div", "detail-header");
     const img = this._posterEl(item.image);
+    if (item.image) {
+      img.title = this._t("poster_enlarge");
+      img.addEventListener("click", () => this._setPosterOverlay(item.image));
+    }
     header.appendChild(img);
 
     const meta = this._el("div", "meta");
@@ -1928,8 +1946,29 @@ class HaMoviesDbCard extends HTMLElement {
     h2.textContent = item.title;
     meta.appendChild(h2);
     const metaLine = this._el("div", "result-meta");
-    metaLine.textContent = this._resultMeta(item, source);
+    metaLine.textContent = [this._resultMeta(item, source), info ? this._fmtRuntime(info.runtime) : ""]
+      .filter(Boolean)
+      .join(" · ");
     meta.appendChild(metaLine);
+
+    const ratingText = info ? this._ratingText(info.rating, info.votes) : "";
+    if (ratingText) {
+      const facts = this._el("div", "facts");
+      const r = this._el("span", "rating");
+      r.textContent = ratingText;
+      r.title = this._t("rating_tooltip", { votes: info.votes });
+      facts.appendChild(r);
+      meta.appendChild(facts);
+    }
+    if (info && (info.genres || []).length) {
+      const genres = this._el("div", "genres");
+      for (const g of info.genres) {
+        const chip = this._el("span", "genre-chip");
+        chip.textContent = g;
+        genres.appendChild(chip);
+      }
+      meta.appendChild(genres);
+    }
 
     const btnRow = this._el("div", "button-row");
     const isTracked = this._tracked.some((m) => m.movie_id === item.movie_id);
@@ -1953,12 +1992,32 @@ class HaMoviesDbCard extends HTMLElement {
       meta.appendChild(loading);
     }
 
-    const overview = this._el("div", "overview");
-    overview.textContent = item.overview || this._t("no_overview");
-    meta.appendChild(overview);
-
     header.appendChild(meta);
     wrap.appendChild(header);
+
+    const overviewText = (info && info.overview) || item.overview || this._t("no_overview");
+    const long = overviewText.length > 240;
+    const clamped = long && !this._overviewExpanded;
+    const ov = this._el("p", "detail-overview" + (clamped ? " clamped" : ""));
+    ov.textContent = overviewText;
+    wrap.appendChild(ov);
+    if (long) {
+      const toggle = document.createElement("button");
+      toggle.className = "overview-toggle";
+      toggle.textContent = this._t(this._overviewExpanded ? "overview_less" : "overview_more");
+      toggle.addEventListener("click", () => {
+        this._overviewExpanded = !this._overviewExpanded;
+        this._render();
+      });
+      wrap.appendChild(toggle);
+    }
+
+    // Streaming nur zeigen, wenn es etwas gibt: Filme im Kino oder noch nicht
+    // erschienene Filme haben meist keins, ein leerer Block wäre nur verwirrend.
+    const providers = info && info.watch_providers;
+    if (providers && PROVIDER_CATEGORY_ORDER.some((c) => (providers[c] || []).length)) {
+      wrap.appendChild(this._renderWatchProviders(providers));
+    }
     return wrap;
   }
 

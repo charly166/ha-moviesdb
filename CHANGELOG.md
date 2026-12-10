@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.13
+
+- The movie preview (from the search and the cinema lists) now also shows the
+  runtime, the TMDB user score, the genres and where the movie can be
+  streamed. The description is collapsed to four lines when it is long, and the
+  poster can be enlarged. Nothing is stored until you add the movie.
+
 ## 1.8.12
 
 - Fix: the export dialog showed "Translation error: INVALID_TAG" since 1.8.11. The download link is now inserted as a placeholder, so the dialog opens again and the link opens in a new tab.
