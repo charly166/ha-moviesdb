@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.8.10
+
+- The detail view now shows the TMDB user score as a percentage and the genres
+  as chips. The description moved below the poster and is collapsed to four
+  lines with a "More" toggle when it is long.
+- New: export and import of your data, in the integration settings (Settings ->
+  Devices & services -> HA MoviesDB -> Configure). The export is a small JSON
+  file with your tracked movies, watched status, archive status and people
+  tags. It contains no API key. The download link works once and expires after
+  five minutes.
+- The import merges and never deletes: missing movies are added, existing ones
+  get their watched status and people tags added. Movie details are loaded
+  from TMDB in the background, and a notification reports the result. People
+  who are not selected on the target instance are skipped.
+- The settings dialog now opens with a menu (Settings, Export, Import).
+- Genres and score of existing movies are filled in by the next refresh after
+  the update.
+
 ## 1.8.9
 
 - The "Back to overview" link in the detail view is now a proper button, easier

@@ -60,6 +60,9 @@ const TRANSLATIONS = {
     trailer_link: "▶ Trailer auf YouTube ansehen",
     loading_trailer: "Suche Trailer …",
     no_overview: "Keine Beschreibung verfügbar.",
+    rating_tooltip: "TMDB-Nutzerbewertung ({votes} Stimmen)",
+    overview_more: "Mehr",
+    overview_less: "Weniger",
     empty_watchlist: "Noch keine Filme in der Watchlist. Wechsle oben zu „Film hinzufügen“ oder „Im Kino“, um loszulegen.",
     empty_archive: "Noch keine archivierten Filme. Markiere einen Film in der Detailansicht als gesehen, um ihn ins Archiv zu verschieben.",
     available: "Verfügbar: {list}",
@@ -140,6 +143,9 @@ const TRANSLATIONS = {
     trailer_link: "▶ Watch trailer on YouTube",
     loading_trailer: "Looking for a trailer …",
     no_overview: "No description available.",
+    rating_tooltip: "TMDB user score ({votes} votes)",
+    overview_more: "More",
+    overview_less: "Less",
     empty_watchlist: "No movies on your watchlist yet. Switch to “Add movie” or “In theaters” above to get started.",
     empty_archive: "No archived movies yet. Mark a movie as watched in its detail view to move it to the archive.",
     available: "Available: {list}",
@@ -220,6 +226,9 @@ const TRANSLATIONS = {
     trailer_link: "▶ Regarder la bande-annonce sur YouTube",
     loading_trailer: "Recherche d'une bande-annonce …",
     no_overview: "Pas de description disponible.",
+    rating_tooltip: "Note des utilisateurs TMDB ({votes} votes)",
+    overview_more: "Plus",
+    overview_less: "Moins",
     empty_watchlist: "Aucun film en favori pour le moment. Allez dans l'onglet “Ajouter un film” ou “Au cinéma” pour commencer.",
     empty_archive: "Aucun film archivé pour le moment. Marquez comme vu dans la vue détaillée pour le déplacer dans l'archive.",
     available: "Disponible sur : {list}",
@@ -732,6 +741,48 @@ const STYLES = `
     line-height: 1.4;
     margin-top: 8px;
   }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--tmdb-text-muted);
+  }
+  .facts .rating { color: var(--tmdb-accent); font-weight: 600; }
+  .genres { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .genre-chip {
+    background: var(--tmdb-surface-alt);
+    border: 1px solid var(--tmdb-border);
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11px;
+    color: var(--tmdb-text-muted);
+  }
+  .detail-overview {
+    font-size: 13.5px;
+    line-height: 1.5;
+    margin: 0 0 14px 0;
+    overflow-wrap: anywhere;
+  }
+  .detail-overview.clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .overview-toggle {
+    display: block;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: -8px 0 14px 0;
+    color: var(--tmdb-accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
   .back-link {
     margin-bottom: 12px;
     display: block;
@@ -865,6 +916,7 @@ class HaMoviesDbCard extends HTMLElement {
     this._personFilter = [];
     this._posterOverlay = false;
     this._confirmRemove = null;
+    this._overviewExpanded = false;
     this._columns = null;
     this._error = null;
     this._successMessage = null;
@@ -1223,6 +1275,7 @@ class HaMoviesDbCard extends HTMLElement {
 
   _cancelRemove() {
     this._confirmRemove = null;
+    this._overviewExpanded = false;
     if (this._onConfirmKeydown) {
       document.removeEventListener("keydown", this._onConfirmKeydown);
       this._onConfirmKeydown = null;
@@ -1244,6 +1297,7 @@ class HaMoviesDbCard extends HTMLElement {
   }
 
   async _openMovie(movieId) {
+    this._overviewExpanded = false;
     this._selectedMovieId = movieId;
     this._detail = null;
     this._render();
@@ -1926,6 +1980,11 @@ class HaMoviesDbCard extends HTMLElement {
     return row;
   }
 
+  // TMDB-Nutzerbewertung als Prozentwert ("★ 78 %"), leer ohne Stimmen
+  _ratingText(rating, votes) {
+    return rating > 0 && votes > 0 ? `★ ${Math.round(rating * 10)} %` : "";
+  }
+
   _renderDetail() {
     const wrap = this._el("div");
     wrap.appendChild(this._backButton(() => this._backToList()));
@@ -1955,6 +2014,25 @@ class HaMoviesDbCard extends HTMLElement {
       .filter(Boolean)
       .join(" · ");
     meta.appendChild(metaLine);
+
+    const ratingText = this._ratingText(d.rating, d.votes);
+    if (ratingText) {
+      const facts = this._el("div", "facts");
+      const r = this._el("span", "rating");
+      r.textContent = ratingText;
+      r.title = this._t("rating_tooltip", { votes: d.votes });
+      facts.appendChild(r);
+      meta.appendChild(facts);
+    }
+    if ((d.genres || []).length) {
+      const genres = this._el("div", "genres");
+      for (const g of d.genres) {
+        const chip = this._el("span", "genre-chip");
+        chip.textContent = g;
+        genres.appendChild(chip);
+      }
+      meta.appendChild(genres);
+    }
 
     const btnRow = this._el("div");
     btnRow.style.display = "flex";
@@ -1993,14 +2071,26 @@ class HaMoviesDbCard extends HTMLElement {
       meta.appendChild(personsRow);
     }
 
-    if (d.overview) {
-      const overview = this._el("div", "overview");
-      overview.textContent = d.overview;
-      meta.appendChild(overview);
-    }
-
     header.appendChild(meta);
     wrap.appendChild(header);
+
+    if (d.overview) {
+      const long = d.overview.length > 240;
+      const clamped = long && !this._overviewExpanded;
+      const ov = this._el("p", "detail-overview" + (clamped ? " clamped" : ""));
+      ov.textContent = d.overview;
+      wrap.appendChild(ov);
+      if (long) {
+        const toggle = document.createElement("button");
+        toggle.className = "overview-toggle";
+        toggle.textContent = this._t(this._overviewExpanded ? "overview_less" : "overview_more");
+        toggle.addEventListener("click", () => {
+          this._overviewExpanded = !this._overviewExpanded;
+          this._render();
+        });
+        wrap.appendChild(toggle);
+      }
+    }
 
     wrap.appendChild(this._renderWatchProviders(d.watch_providers));
 
