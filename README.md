@@ -74,6 +74,10 @@ built on the same architecture, but for movies instead of TV shows.
 - A sensor entity per tracked movie (status + `available_on` list of your own
   providers currently streaming it) for use in automations, e.g. "notify me
   when a movie becomes available on Netflix"
+- **Event for automations**: `ha_moviesdb_available` fires for *any* movie that
+  becomes available with one of your own streaming providers, so one
+  automation covers the whole watchlist (see
+  [Automation for all movies](#automation-for-all-movies-event))
 - Services for automations: `add_movie`, `remove_movie`, `set_watched`,
   `set_archived`, `set_persons`, `refresh`, `refresh_watch_providers`
 - All data (watchlist, watched status, archive) is stored locally in Home
@@ -232,7 +236,58 @@ view type, not of the card).
   for something you've decided not to watch after all).
 - **Remove a movie**: in the detail view.
 
-## Automation example
+## Automation for all movies (event)
+
+HA MoviesDB fires the event `ha_moviesdb_available` when the background
+refresh with TMDB finds that a movie is now available (subscription) with one
+of **your own** streaming providers, the ones you picked under Settings →
+Devices & services → HA MoviesDB → Configure. The event is sent for **every**
+movie on your watchlist, so you write one automation and do not need a movie's
+entity or ID. The refresh runs shortly after Home Assistant has started and
+then every 12 hours (or when you call the `refresh` service). Movies in the
+archive are not refreshed.
+
+The event carries `movie_id`, `title`, `entity_id` (the movie's sensor),
+`providers` (the providers it just became available on), `available_on` (all
+of your providers that offer it), `archived`, `watched` (true when you have
+marked it as watched) and `persons` (the Home Assistant persons the movie is
+tagged for).
+
+Nothing is reported the first time a movie is seen (when you add it, import it
+or update from an older version): that state is only remembered. A movie that
+is already streaming when you add it does not trigger the event.
+
+```yaml
+automation:
+  - alias: "Movie now on my streaming service"
+    trigger:
+      - platform: event
+        event_type: ha_moviesdb_available
+    action:
+      - service: notify.mobile_app_your_phone
+        data:
+          message: >
+            {{ trigger.event.data.title }} is now on
+            {{ trigger.event.data.providers | join(', ') }}.
+```
+
+To only hear about movies you have not seen yet, and only those tagged for a
+person, add a condition:
+
+```yaml
+    condition:
+      - condition: template
+        value_template: >
+          {{ not trigger.event.data.watched
+             and 'person.anna' in trigger.event.data.persons }}
+```
+
+To see what is sent, open **Developer tools → Events**, enter
+`ha_moviesdb_available` under "Listen to events" and start listening. The
+event appears after a refresh, but only when a movie has really become
+available.
+
+## Automation example (one specific movie)
 
 ```yaml
 automation:

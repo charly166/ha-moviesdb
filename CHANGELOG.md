@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.8.15
+
+- New: the event `ha_moviesdb_available` for automations that work for *all*
+  movies on the watchlist, without hard-coding a movie. It fires when the
+  background refresh finds that a movie became available with one of your own
+  streaming providers, and carries the movie's id, title, sensor, the
+  providers, the archive and watched flags and the tagged persons. Nothing is
+  reported the first time a movie is seen (add, import, update), so there are
+  no false alerts after this update.
+- The README has a ready-to-use example (#9).
+
 ## 1.8.14
 
 - Adding a movie from its preview now returns to the search results automatically. The results stay in place and the movie is marked as added, instead of the search being cleared.
