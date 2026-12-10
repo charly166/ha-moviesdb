@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.16
+
+- The streaming block in the movie detail view and in the preview is more
+  compact: the category (Stream, Rent, Buy) and its logos share one line
+  instead of stacking, as in HA SeriesDB.
+
 ## 1.8.15
 
 - New: the event `ha_moviesdb_available` for automations that work for *all*
