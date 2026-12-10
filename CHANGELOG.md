@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.11
+
+- Fix: the export download link in the settings dialog did nothing (Home Assistant treated it as a page inside the app). It now opens in a new tab and downloads the file. The link stays valid for five minutes instead of working only once.
+
 ## 1.8.10
 
 - The detail view now shows the TMDB user score as a percentage and the genres
