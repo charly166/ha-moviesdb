@@ -391,14 +391,6 @@ const STYLES = `
     margin: 0;
   }
 
-  .sprocket-rule {
-    height: 10px;
-    background-image: radial-gradient(circle, var(--tmdb-border) 2.5px, transparent 2.6px);
-    background-size: 16px 10px;
-    background-position: 8px center;
-    opacity: 0.7;
-  }
-
   .tabs {
     display: flex;
     gap: 4px;
@@ -430,7 +422,10 @@ const STYLES = `
     position: relative;
     flex: 1 1 auto;
     min-height: 120px;
-    max-height: max(520px, calc(100dvh - 280px));
+    max-height: var(--body-max, max(520px, calc(100dvh - 280px)));
+    /* Die Obergrenze gilt inklusive Innenabstand, sonst wird sie um dessen
+       Höhe überschritten. */
+    box-sizing: border-box;
     overflow-y: auto;
     padding: 16px 20px 20px 20px;
   }
@@ -846,6 +841,105 @@ class HaMoviesDbCard extends HTMLElement {
     }
   }
 
+  connectedCallback() {
+    this._onWindowResize = () => this._scheduleFitHeight();
+    window.addEventListener("resize", this._onWindowResize);
+    // Die Position der Karte steht erst fest, wenn Home Assistant das Dashboard
+    // fertig aufgebaut hat - deshalb nach dem Anhängen mehrfach nachmessen.
+    this._fitTimers = [200, 800, 2000].map((ms) =>
+      setTimeout(() => this._scheduleFitHeight(), ms)
+    );
+    if (typeof ResizeObserver !== "undefined") {
+      this._fitObserver = new ResizeObserver(() => this._scheduleFitHeight());
+      this._fitObserver.observe(document.documentElement);
+    }
+    this._scheduleFitHeight();
+  }
+
+  disconnectedCallback() {
+    if (this._onWindowResize) {
+      window.removeEventListener("resize", this._onWindowResize);
+      this._onWindowResize = null;
+    }
+    (this._fitTimers || []).forEach(clearTimeout);
+    this._fitTimers = null;
+    if (this._fitObserver) {
+      this._fitObserver.disconnect();
+      this._fitObserver = null;
+    }
+  }
+
+  _scheduleFitHeight() {
+    if (this._fitFrame) return;
+    this._fitFrame = requestAnimationFrame(() => {
+      this._fitFrame = null;
+      this._fitHeight();
+    });
+  }
+
+  // Die Karte soll bis zum unteren Fensterrand reichen, ohne dass die Seite
+  // dadurch scrollt. Dafür wird die Obergrenze des Inhaltsbereichs aus der
+  // tatsächlichen Position der Karte im Fenster berechnet, statt einen festen
+  // Wert zu schätzen (Kopfzeile, Tabs und Dashboard-Ränder sind je nach
+  // Ansicht unterschiedlich hoch). Das gilt auch in der Panel-Ansicht: Home
+  // Assistant gibt der Karte dort keine feste Höhe vor.
+  _fitHeight() {
+    const root = this.shadowRoot;
+    const card = root && root.querySelector(".card");
+    const body = root && root.querySelector(".body");
+    if (!card || !body || !this.isConnected) return;
+
+    // Oberkante des Inhaltsbereichs relativ zum Anfang der Seite: gescrollte
+    // Container werden zurückgerechnet, sonst würde das Ergebnis vom
+    // aktuellen Scrollstand abhängen. Das Dokument selbst zählt nur einmal.
+    let top = body.getBoundingClientRect().top;
+    for (let node = body; node; ) {
+      node = node.assignedSlot || node.parentNode || node.host;
+      if (node && node.scrollTop && node !== document.documentElement) top += node.scrollTop;
+    }
+    top += window.scrollY;
+    // Alles unterhalb des Inhaltsbereichs (Fußzeile, Rahmen) gehört zur Karte.
+    // Gemessen wird bis zur Fußzeile, nicht bis zum Kartenrand: Füllt die Karte
+    // eine vorgegebene Fläche (Panel-Ansicht), wäre darunter sonst Leerraum
+    // mitgezählt.
+    const bodyBottom = body.getBoundingClientRect().bottom;
+    const footer = root.querySelector(".tmdb-attribution");
+    const below = footer
+      ? footer.getBoundingClientRect().bottom - bodyBottom + 2 // + Kartenrahmen
+      : card.getBoundingClientRect().bottom - bodyBottom;
+    // Rand unter der Karte: Reicht die Karte bis zum Fensterrand, füllt sie die
+    // Fläche selbst aus (Panel-Ansicht) und braucht keinen Rand. Sonst lässt
+    // Home Assistant unter den Karten Abstand.
+    const fillsWindow = Math.abs(this.getBoundingClientRect().bottom - window.innerHeight) < 2;
+    const reserve = fillsWindow ? 0 : 32;
+    const available = Math.floor(window.innerHeight - top - below - reserve);
+    const value = Math.max(520, available);
+    if (this._lastBodyMax !== value) {
+      this._lastBodyMax = value;
+      this.style.setProperty("--body-max", `${value}px`);
+    }
+    // Messwerte zur Fehlersuche (im Browser unter Elemente am Kartenknoten sichtbar).
+    this.dataset.fit = JSON.stringify({
+      top: Math.round(top),
+      below: Math.round(below),
+      reserve,
+      inner: window.innerHeight,
+      max: value,
+      fillsWindow,
+    });
+  }
+
+  // Home Assistant setzt isPanel auf true, wenn die Karte in einem Dashboard
+  // mit Panel-Ansicht (eine einzelne Karte, volle Fläche) angezeigt wird.
+  set isPanel(value) {
+    this._isPanel = !!value;
+    this.toggleAttribute("panel", this._isPanel);
+  }
+
+  get isPanel() {
+    return !!this._isPanel;
+  }
+
   getCardSize() {
     return 8;
   }
@@ -1202,7 +1296,6 @@ class HaMoviesDbCard extends HTMLElement {
     // Browser-Erweiterungen mit eigenem MutationObserver).
     const card = this._el("div", "card");
     card.appendChild(this._renderHeader());
-    if (this._config.show_header !== false) card.appendChild(this._el("div", "sprocket-rule"));
 
     const body = this._el("div", "body");
     if (this._error) {
@@ -1253,6 +1346,8 @@ class HaMoviesDbCard extends HTMLElement {
     } else {
       root.appendChild(card);
     }
+
+    this._scheduleFitHeight();
 
     body.scrollTop = savedScrollTop;
 

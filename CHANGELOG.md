@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.8
+
+- The card measures where it sits in the window and grows exactly down to the
+  bottom edge, instead of using a guessed fixed cap. No empty space below the
+  card and no extra page scroll in sections views with "adjust height to
+  content"; in panel views the card fills the window down to the TMDB footer.
+  The measurement is repeated after the dashboard has loaded and when the
+  window changes size. The height limit now includes the content padding.
+- Removed the dotted decoration line below the tabs to save space.
+
 ## 1.8.7
 
 - The card now uses the available window height instead of stopping at a fixed
