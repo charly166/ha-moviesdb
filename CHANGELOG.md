@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.18
+
+- The blueprint files are now named `ha_moviesdb_*.yaml`, so that the blueprints of HA SeriesDB and HA MoviesDB no longer overwrite each other when both are imported (both had an `available.yaml`). They also declare a minimum Home Assistant version (2024.10) and an author. Import them again from the README buttons.
+
 ## 1.8.17
 
 - New: a ready-made blueprint for the event `ha_moviesdb_available` with a one-click import button in the README: pick the actions, the text and optionally a person, no YAML needed.

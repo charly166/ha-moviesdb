@@ -283,7 +283,7 @@ eine Automation daraus erstellen.
 
 | Blueprint | Import |
 | --- | --- |
-| Movie on my streaming service | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/charly166/ha-moviesdb/blob/main/blueprints/automation/ha_moviesdb/available.yaml) |
+| Movie on my streaming service | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/charly166/ha-moviesdb/blob/main/blueprints/automation/ha_moviesdb/ha_moviesdb_available.yaml) |
 
 ## Automationsbeispiel (ein bestimmter Film)
 
