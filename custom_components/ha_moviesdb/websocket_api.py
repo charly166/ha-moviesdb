@@ -296,6 +296,8 @@ async def ws_list_tracked(hass: HomeAssistant, connection: websocket_api.ActiveC
                 "image": movie.get("image"),
                 "release_year": movie.get("release_year"),
                 "runtime": movie.get("runtime"),
+                "rating": movie.get("rating", 0),
+                "votes": movie.get("votes", 0),
                 "archived": movie.get("archived", False),
                 "watched_at": movie.get("watched_at"),
                 "persons": movie.get("persons", []),

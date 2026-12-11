@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.24
+
+- The TMDB user score (for example "★ 72 %") now also shows in the watchlist and
+  archive tiles and in the search, cinema and streaming lists. The tooltip shows
+  the number of votes. Movies without votes show no score.
+
 ## 1.8.23
 
 - The "In theaters" tab is now called "New". A filter row at the top offers

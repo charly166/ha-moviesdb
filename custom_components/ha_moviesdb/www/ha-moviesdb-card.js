@@ -1778,9 +1778,11 @@ class HaMoviesDbCard extends HTMLElement {
       title.textContent = m.title || m.movie_id;
       info.appendChild(title);
 
-      if (m.release_year) {
+      const tileRating = this._ratingText(m.rating, m.votes);
+      if (m.release_year || tileRating) {
         const badge = this._el("div", "status-badge");
-        badge.textContent = m.release_year;
+        badge.textContent = [m.release_year, tileRating].filter(Boolean).join(" · ");
+        if (tileRating) badge.title = this._t("rating_tooltip", { votes: m.votes });
         info.appendChild(badge);
       }
 
@@ -1970,6 +1972,7 @@ class HaMoviesDbCard extends HTMLElement {
       t.textContent = r.title;
       const m = this._el("div", "result-meta");
       m.textContent = this._resultMeta(r, source);
+      if (this._ratingText(r.rating, r.votes)) m.title = this._t("rating_tooltip", { votes: r.votes });
       info.appendChild(t);
       info.appendChild(m);
       row2.appendChild(info);
@@ -1981,10 +1984,13 @@ class HaMoviesDbCard extends HTMLElement {
     return list;
   }
 
-  _resultMeta(r, source) {
-    return (source === "nowplaying" || source === "upcoming" || source.startsWith("provider:")) && r.release_date
-      ? this._fmtDate(r.release_date)
-      : [r.release_year].filter(Boolean).join(" · ");
+  _resultMeta(r, source, withRating = true) {
+    const base =
+      (source === "nowplaying" || source === "upcoming" || source.startsWith("provider:")) && r.release_date
+        ? this._fmtDate(r.release_date)
+        : [r.release_year].filter(Boolean).join(" · ");
+    const rating = withRating ? this._ratingText(r.rating, r.votes) : "";
+    return [base, rating].filter(Boolean).join(" · ");
   }
 
   _renderAddButton(r, source, isTracked) {
@@ -2066,7 +2072,7 @@ class HaMoviesDbCard extends HTMLElement {
     h2.textContent = item.title;
     meta.appendChild(h2);
     const metaLine = this._el("div", "result-meta");
-    metaLine.textContent = [this._resultMeta(item, source), info ? this._fmtRuntime(info.runtime) : ""]
+    metaLine.textContent = [this._resultMeta(item, source, false), info ? this._fmtRuntime(info.runtime) : ""]
       .filter(Boolean)
       .join(" · ");
     meta.appendChild(metaLine);

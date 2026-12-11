@@ -74,6 +74,8 @@ def _map_movie_item(item: dict[str, Any]) -> dict[str, Any] | None:
         "image": _image_url(item.get("poster_path"), TMDB_POSTER_SIZE),
         "release_year": release_date[:4],
         "release_date": release_date,
+        "rating": item.get("vote_average") or 0,
+        "votes": item.get("vote_count") or 0,
     }
 
 
