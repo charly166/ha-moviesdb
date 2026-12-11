@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.20
+
+- The card now shows a live preview in the dashboard's "Add card" dialog instead of only the name and description.
+
 ## 1.8.19
 
 - The blueprints are simpler: you pick the notification target (a `notify` entity, for example your phone) and the blueprint sends the message with `notify.send_message`. The separate "Actions" field is gone, the text and the title have defaults. Re-import the blueprints from the README buttons; automations created from the first version need to be created again.

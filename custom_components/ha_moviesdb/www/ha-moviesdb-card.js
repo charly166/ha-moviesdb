@@ -2448,7 +2448,7 @@ if (!window.customCards.some((c) => c.type === "ha-moviesdb-card")) {
     type: "ha-moviesdb-card",
     name: "HA MoviesDB",
     description: translate(detectLang(null), "card_description"),
-    preview: false,
+    preview: true,
   });
 }
 })();
