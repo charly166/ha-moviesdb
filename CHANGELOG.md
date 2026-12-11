@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.23
+
+- The "In theaters" tab is now called "New". A filter row at the top offers
+  "Cinema" and each of your configured streaming services. A service shows the
+  newest movies (by release date) that run on it in your region as a
+  subscription. TMDB does not know when a movie was added to a service, so
+  "new" means newly released and available there.
+
 ## 1.8.22
 
 - Fix: the one-item preview now really applies in the "Add card" dialog only. In 2.5.26/1.8.21 it was keyed to Home Assistant's `preview` flag, which is also set for the real cards while you edit a dashboard, so they showed a single movie there.

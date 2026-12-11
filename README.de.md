@@ -36,7 +36,12 @@ Architektur, aber für Filme statt Serien.
 
 - Suche auf themoviedb.org und Hinzufügen von Filmen zur Watchlist
 - Tabs "Watchlist" und "Archiv" mit Poster-Raster und Suchfeld zum Filtern nach Titel
-- **Tab "Im Kino"**: zeigt die Filme, die aktuell in der konfigurierten Region
+- **Tab "Neu"**: Oben wählst du den Filter **Kino** oder einen deiner
+  konfigurierten Streamingdienste. Bei einem Dienst siehst du die neuesten
+  Filme (nach Erscheinungsdatum), die dort in deiner Region im Abo laufen
+  (TMDB `discover`, 6 Stunden zwischengespeichert). TMDB kennt kein Datum, ab
+  dem ein Film bei einem Dienst verfügbar ist; "neu" heißt also neu erschienen
+  und dort verfügbar. **Kino** zeigt die folgenden Kinolisten. Sie zeigen die Filme, die aktuell in der konfigurierten Region
   im Kino laufen (aus TMDBs `now_playing`-Liste, 6 Stunden zwischengespeichert,
   neueste zuerst). Wiederaufführungen alter Filme (älter als ca. 4 Monate)
   und Filme mit Titel in arabischer oder asiatischer Schrift (TMDB kennt dann

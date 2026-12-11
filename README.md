@@ -34,7 +34,12 @@ built on the same architecture, but for movies instead of TV shows.
 
 - Search themoviedb.org and add movies to your watchlist
 - "Watchlist" and "Archive" tabs with a poster grid and a search field to filter by title
-- **"In theaters" tab**: lists the movies currently playing in cinemas in your
+- **"New" tab**: a filter row at the top offers **Cinema** plus each of your
+  configured streaming services. Pick a service to see the newest movies
+  (by release date) that run on it in your region as a subscription (TMDB
+  `discover`, cached for 6 hours). TMDB does not know when a movie was added
+  to a service, so "new" means newly released and available there. **Cinema**
+  shows the cinema lists described next. They list the movies currently playing in cinemas in your
   configured region (from TMDB's `now_playing` list, cached for 6 hours,
   newest first). Re-releases of old movies (older than ~4 months) and movies
   with titles in Arabic or Asian scripts (TMDB only knows the original title
