@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.22
+
+- Fix: the one-item preview now really applies in the "Add card" dialog only. In 2.5.26/1.8.21 it was keyed to Home Assistant's `preview` flag, which is also set for the real cards while you edit a dashboard, so they showed a single movie there.
+
 ## 1.8.21
 
 - The preview in the "Add card" dialog now shows exactly one movie (with its persons) and no filter or column switch.

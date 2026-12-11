@@ -897,6 +897,20 @@ const STYLES = `
   .provider-attribution a { color: var(--tmdb-text-muted); }
 `;
 
+// Die Vorschau im Dialog "Karte hinzufügen" erzeugt die Karte direkt in
+// <hui-card-picker> und setzt dabei NICHT die Eigenschaft "preview" (die ist im
+// Dashboard-Bearbeitungsmodus dagegen für echte Karten true). Deshalb erkennen
+// wir den Dialog über die Elternkette.
+function inCardPicker(el) {
+  let n = el;
+  for (let i = 0; i < 60 && n; i++) {
+    if (n.tagName === "HUI-CARD-PICKER") return true;
+    const root = n.getRootNode && n.getRootNode();
+    n = n.parentElement || (root && root.host) || null;
+  }
+  return false;
+}
+
 class HaMoviesDbCard extends HTMLElement {
   constructor() {
     super();
@@ -949,6 +963,8 @@ class HaMoviesDbCard extends HTMLElement {
   }
 
   connectedCallback() {
+    // Erste Darstellung lief evtl. vor dem Einhängen - im Karten-Dialog neu zeichnen.
+    if (this._initialized && inCardPicker(this)) this._render();
     this._onWindowResize = () => this._scheduleFitHeight();
     window.addEventListener("resize", this._onWindowResize);
     // Die Position der Karte steht erst fest, wenn Home Assistant das Dashboard
@@ -1615,7 +1631,7 @@ class HaMoviesDbCard extends HTMLElement {
 
     // Vorschau im Dialog "Karte hinzufügen": genau ein Eintrag (am liebsten mit
     // Poster und Personen), ohne Filter und Spaltenwahl.
-    const inPicker = this.preview === true;
+    const inPicker = inCardPicker(this);
     if (inPicker) {
       const withPersons = list.find((x) => x.image && (x.persons || []).length);
       list = [withPersons || list.find((x) => x.image) || list[0]];
