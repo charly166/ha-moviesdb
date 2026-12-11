@@ -1613,9 +1613,17 @@ class HaMoviesDbCard extends HTMLElement {
       return wrap;
     }
 
+    // Vorschau im Dialog "Karte hinzufügen": genau ein Eintrag (am liebsten mit
+    // Poster und Personen), ohne Filter und Spaltenwahl.
+    const inPicker = this.preview === true;
+    if (inPicker) {
+      const withPersons = list.find((x) => x.image && (x.persons || []).length);
+      list = [withPersons || list.find((x) => x.image) || list[0]];
+    }
+
     // Filter über Watchlist und Archiv hinweg geteilt (Titel, ohne Groß-/Kleinschreibung)
     // Nur bei langen Listen (oder aktivem Filter, damit er sichtbar bleibt)
-    if (list.length > LIST_FILTER_MIN_ITEMS || this._listFilter) {
+    if (!inPicker && (list.length > LIST_FILTER_MIN_ITEMS || this._listFilter)) {
       const row = this._el("div", "search-row");
       const input = document.createElement("input");
       input.type = "text";
@@ -1651,7 +1659,7 @@ class HaMoviesDbCard extends HTMLElement {
       );
     }
     toolbar.appendChild(this._renderColumnsSwitch());
-    wrap.appendChild(toolbar);
+    if (!inPicker) wrap.appendChild(toolbar);
 
     const needle = this._listFilter.trim().toLowerCase();
     if (needle) {

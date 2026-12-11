@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.21
+
+- The preview in the "Add card" dialog now shows exactly one movie (with its persons) and no filter or column switch.
+
 ## 1.8.20
 
 - The card now shows a live preview in the dashboard's "Add card" dialog instead of only the name and description.
