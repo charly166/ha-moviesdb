@@ -235,7 +235,8 @@ view type, not of the card).
   stream (your own configured providers are highlighted with a gold border).
 - **Mark as watched**: in the detail view – this also moves the movie to the
   "Archive" tab. Clicking again reverses the watched status (but not the
-  archive status – use the separate archive button for that).
+  archive status – use the separate archive button for that). Watched movies
+  show a small "✓ Watched" label in the tiles and lists.
 - **Archive independently**: "Move to archive" / "Restore from archive" lets
   you archive or unarchive a movie without touching its watched status (e.g.
   for something you've decided not to watch after all).

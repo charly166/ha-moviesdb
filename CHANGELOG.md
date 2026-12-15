@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.27
+
+- Movies that are marked as watched show a small "✓ Watched" label in the tiles and lists, in the watchlist as well as in the archive. "Watched" and "Archive" stay two separate states (#7).
+
 ## 1.8.26
 
 - Sorting ignores everything in front of the first letter or digit (quotes, brackets, spaces, invisible characters), so such titles no longer end up after "Z" (#5).
