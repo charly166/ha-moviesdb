@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.25
+
+- Titles starting with an accented letter ("Éclair", "Östlich") are now sorted with their base letter instead of after "Z" (#5).
+- The search stays after you add a result, so several hits can be added one after another (#6).
+
 ## 1.8.24
 
 - The TMDB user score (for example "★ 72 %") now also shows in the watchlist and

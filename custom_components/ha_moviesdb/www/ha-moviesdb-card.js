@@ -1328,11 +1328,8 @@ class HaMoviesDbCard extends HTMLElement {
       }, 700);
       this._successTimeout = setTimeout(() => {
         this._successMessage = null;
-        if (source === "search" && !fromPreview) {
-          clearTimeout(this._searchDebounce);
-          this._searchQuery = "";
-          this._searchResults = null;
-        }
+        // Die Suche bleibt stehen, damit mehrere Treffer nacheinander
+        // hinzugefügt werden können (#6).
         this._render();
       }, 1000);
     } catch (err) {
