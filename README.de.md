@@ -251,7 +251,7 @@ Einschränkung dieses Ansichtstyps, nicht der Karte).
 - **Als gesehen markieren**: in der Detailansicht – verschiebt den Film
   zugleich ins "Archiv". Erneutes Klicken macht nur den Sehstatus rückgängig
   (nicht den Archivstatus – dafür den separaten Archiv-Button nutzen).
-  Gesehene Filme zeigen in Kacheln und Listen ein kleines "✓ Gesehen".
+  Gesehene Filme zeigen in Kacheln und Listen ein kleines ✓ neben Jahr und Bewertung.
 - **Unabhängig archivieren**: "Ins Archiv verschieben" / "Aus Archiv
   zurückholen" archiviert bzw. entarchiviert einen Film, ohne den Sehstatus
   zu ändern (z.B. für Filme, die man sich doch nicht ansehen möchte).

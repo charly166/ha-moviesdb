@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.28
+
+- The watched status in tiles and lists is now a compact ✓ on the same line as year and rating (#7).
+
 ## 1.8.27
 
 - Movies that are marked as watched show a small "✓ Watched" label in the tiles and lists, in the watchlist as well as in the archive. "Watched" and "Archive" stay two separate states (#7).
