@@ -53,6 +53,8 @@ built on the same architecture, but for movies instead of TV shows.
 - Movie detail view: title, release year, runtime, overview
 - **Mark as watched** – moves the movie to the "Archive" tab; can be reversed
   at any time
+- **IMDb**: the detail view and the search preview have a button that opens the
+  movie's page on IMDb.
 - **Where to watch**: shows which streaming providers currently offer the
   movie (subscription/flatrate, rent, buy, free with ads), grouped by type,
   with your own configured providers highlighted

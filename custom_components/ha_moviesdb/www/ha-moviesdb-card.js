@@ -608,6 +608,8 @@ const STYLES = `
   }
   button.pill:hover,
   a.pill:hover { border-color: var(--tmdb-accent); }
+  a.pill.imdb { background: transparent; border-color: #f5c518; color: #f5c518; text-decoration: none; display: inline-block; }
+  a.pill.imdb:hover { background: #f5c518; color: #000; }
   .button-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   .mode-switch { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   button.pill.active { background: var(--tmdb-accent); color: var(--tmdb-bg); }
@@ -1388,6 +1390,7 @@ class HaMoviesDbCard extends HTMLElement {
       this._error = this._errText(err, "err_remove");
     }
     if (this._selectedMovieId === movieId) {
+      this._scrollOverride = this._listScroll;
       this._selectedMovieId = null;
       this._detail = null;
     }
@@ -1396,6 +1399,12 @@ class HaMoviesDbCard extends HTMLElement {
 
   async _openMovie(movieId) {
     this._overviewExpanded = false;
+    // Scroll-Position der Liste merken, die Detailansicht beginnt oben.
+    if (!this._selectedMovieId) {
+      const body = this.shadowRoot.querySelector(".body");
+      this._listScroll = body ? body.scrollTop : 0;
+      this._scrollOverride = 0;
+    }
     this._selectedMovieId = movieId;
     this._detail = null;
     this._render();
@@ -2143,6 +2152,8 @@ class HaMoviesDbCard extends HTMLElement {
       link.textContent = this._t("trailer_link");
       btnRow.appendChild(link);
     }
+    const imdbLink = info ? this._imdbLink(info.imdb_id) : null;
+    if (imdbLink) btnRow.appendChild(imdbLink);
     meta.appendChild(btnRow);
 
     if (this._trailerLoading.has(item.movie_id)) {
@@ -2181,6 +2192,7 @@ class HaMoviesDbCard extends HTMLElement {
   }
 
   _backToList() {
+    this._scrollOverride = this._listScroll;
     this._selectedMovieId = null;
     this._detail = null;
     this._render();
@@ -2201,6 +2213,18 @@ class HaMoviesDbCard extends HTMLElement {
   // TMDB-Nutzerbewertung als Prozentwert ("★ 78 %"), leer ohne Stimmen
   _ratingText(rating, votes) {
     return rating > 0 && votes > 0 ? `★ ${Math.round(rating * 10)} %` : "";
+  }
+
+  // Link zur IMDb-Seite des Films; ohne gültige ID gibt es keinen Knopf.
+  _imdbLink(imdbId) {
+    if (!/^tt\d+$/.test(imdbId || "")) return null;
+    const link = document.createElement("a");
+    link.className = "pill imdb";
+    link.href = `https://www.imdb.com/title/${imdbId}/`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "IMDb ↗";
+    return link;
   }
 
   _renderDetail() {
@@ -2269,6 +2293,9 @@ class HaMoviesDbCard extends HTMLElement {
     archiveBtn.textContent = d.archived ? this._t("unarchive") : this._t("archive");
     archiveBtn.addEventListener("click", () => this._setArchived(d.movie_id, !d.archived));
     btnRow.appendChild(archiveBtn);
+
+    const imdb = this._imdbLink(d.imdb_id);
+    if (imdb) btnRow.appendChild(imdb);
 
     const removeBtn = document.createElement("button");
     removeBtn.className = "pill danger";

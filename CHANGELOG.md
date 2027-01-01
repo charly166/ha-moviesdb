@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.29
+
+- Going back from a movie to the list keeps the scroll position, and the details start at the top.
+- The details of a movie and the preview of a search result have an IMDb button. For movies you already track it appears after the next data refresh.
+
 ## 1.8.28
 
 - The watched status in tiles and lists is now a compact ✓ on the same line as year and rating (#7).

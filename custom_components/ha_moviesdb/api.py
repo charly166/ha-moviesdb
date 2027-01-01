@@ -369,6 +369,7 @@ class TMDBClient:
             "overview": movie.get("overview", ""),
             "image": _image_url(movie.get("poster_path"), TMDB_POSTER_SIZE),
             "release_year": year,
+            "imdb_id": movie.get("imdb_id") or "",
             "runtime": movie.get("runtime"),
             "genres": [g["name"] for g in movie.get("genres", []) if g.get("name")],
             "rating": movie.get("vote_average") or 0,

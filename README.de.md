@@ -333,6 +333,8 @@ automation:
   aufgefrischt (alle 12 Stunden für Filme auf der Watchlist, archivierte
   Filme werden übersprungen) und lässt sich zusätzlich gezielt beim Öffnen
   der Detailansicht aktualisieren.
+- **IMDb**: Detailansicht und Suchvorschau haben einen Knopf, der die
+  IMDb-Seite des Films öffnet.
 - **Sprachen:** Die Kartenoberfläche gibt es auf Deutsch, Englisch und Französisch; sie
   folgt der Sprache des angemeldeten Home-Assistant-Benutzers (alle anderen
   Sprachen fallen auf Englisch zurück). Weitere Sprachen lassen sich ohne

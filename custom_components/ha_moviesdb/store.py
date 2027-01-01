@@ -70,7 +70,7 @@ class TMDBStore:
         return [
             movie_id
             for movie_id, movie in self._data["movies"].items()
-            if (movie.get("meta_language") or "de-DE") != language or "genres" not in movie
+            if (movie.get("meta_language") or "de-DE") != language or "genres" not in movie or "imdb_id" not in movie
         ]
 
     # -- Filme verwalten -------------------------------------------------
@@ -87,6 +87,7 @@ class TMDBStore:
             "image": info.get("image", existing.get("image", "")),
             "release_year": info.get("release_year", existing.get("release_year", "")),
             "runtime": info.get("runtime", existing.get("runtime")),
+            "imdb_id": info.get("imdb_id", existing.get("imdb_id", "")),
             "genres": info.get("genres", existing.get("genres", [])),
             "rating": info.get("rating", existing.get("rating", 0)),
             "votes": info.get("votes", existing.get("votes", 0)),
